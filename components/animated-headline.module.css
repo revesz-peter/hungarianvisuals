@@ -1,0 +1,85 @@
+/*
+ * Letter-by-letter headline:
+ *  - play (first load): each letter drops in from slightly above, staggered
+ *    by index. A random subset of letters flashes a colour before settling.
+ *  - hop: after scrolling away and back to the very top, every letter does a
+ *    small weighted bounce.
+ */
+
+.word {
+  white-space: nowrap;
+}
+
+.letter {
+  display: inline-block;
+  color: var(--foreground);
+}
+
+/* Waiting to scroll into view. Only hidden when JS can reveal it again. */
+@media (scripting: enabled) {
+  .pending .letter {
+    opacity: 0;
+  }
+}
+
+.play .letter {
+  animation: drop 0.72s cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation-delay: calc(120ms + var(--i) * 16ms);
+}
+
+.play .letter[data-magic] {
+  animation-name: drop-magic;
+  animation-duration: 1.1s;
+}
+
+.hop .letter {
+  animation: hop calc(0.38s + var(--mass) * 0.13s)
+    cubic-bezier(0.18, 0.86, 0.28, 1.12) both;
+  animation-delay: var(--hop-delay);
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-0.12em);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes drop-magic {
+  0% {
+    opacity: 0;
+    transform: translateY(-0.12em);
+    color: var(--magic);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(0);
+    color: var(--magic);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    color: var(--foreground);
+  }
+}
+
+@keyframes hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  42% {
+    transform: translateY(calc(-0.1em / var(--mass)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .letter {
+    animation: none !important;
+    opacity: 1;
+  }
+}
