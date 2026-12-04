@@ -11,6 +11,12 @@ Claude: remind the user of any unchecked item when deploying, setting up Vercel,
   (also add any preview/staging domains that will use login)
 - [ ] Set up custom SMTP for Neon Auth emails. Neon's shared sender (`auth@mail.myneon.app`) is for development only:
   https://neon.com/docs/auth/production-checklist.md
+- [ ] Require email verification on the `production` branch (auth settings are per branch;
+  `early-access` already has this). The sign-up and log-in forms expect a 6-digit code:
+  `neon neon-auth config email-password update --require-email-verification --send-verification-email-on-sign-up --send-verification-email-on-sign-in --auto-sign-in-after-verification --email-verification-method otp --branch production`
 - [ ] Delete the end-to-end test data from the `production` branch:
   - auth user `hv-e2e-1795953189@example.com`
   - waitlist rows with emails like `hv-e2e-%@example.com`
+- [ ] Before merging `feat/early-access` to main: the shop is a wireframe. Checkout places orders without payment
+  and keeps them in the browser (`lib/store.ts`). Replace it with Stripe Checkout + Postgres orders, or hide the
+  shop routes, before this reaches production.

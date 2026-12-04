@@ -2,17 +2,17 @@ import { Check, Search } from "lucide-react"
 
 /* Grey UI sketches only — no artwork is shown on the landing page. */
 
-function DropsVisual() {
-  const drops = [
+function IssuesVisual() {
+  const issues = [
     { n: "01", label: "February 2027", state: "Next" },
     { n: "02", label: "Spring 2027", state: "Soon" },
     { n: "03", label: "Summer 2027", state: "Soon" },
   ]
   return (
     <div className="w-full max-w-60 divide-y rounded-2xl border bg-background font-mono text-[11px] tracking-wider uppercase shadow-sm">
-      {drops.map((d, i) => (
+      {issues.map((d, i) => (
         <div key={d.n} className="flex items-center justify-between gap-3 px-4 py-3">
-          <span className={i === 0 ? "text-foreground" : "text-muted-foreground"}>Drop {d.n}</span>
+          <span className={i === 0 ? "text-foreground" : "text-muted-foreground"}>Issue {d.n}</span>
           <span className="text-muted-foreground">{d.label}</span>
           <span className={i === 0 ? "size-1.5 rounded-full bg-foreground" : "size-1.5 rounded-full bg-foreground/20"} />
         </div>
@@ -114,9 +114,9 @@ function ArtistShareVisual() {
 
 const features = [
   {
-    title: "Curated drops",
+    title: "Curated issues",
     body: "Small, themed releases from emerging Hungarian artists, designers and photographers. Picked by hand, never an endless feed.",
-    visual: <DropsVisual />,
+    visual: <IssuesVisual />,
   },
   {
     title: "Describe it, find it",
@@ -161,24 +161,4 @@ function Features() {
   )
 }
 
-const artistSteps = [
-  ["Upload once", "Send high-resolution files. We check resolution, aspect ratio and colour profile automatically."],
-  ["We handle the rest", "Mockups, printing, packaging, shipping, tax and international payments are all done for you."],
-  ["Get paid automatically", "Earnings are split and paid out automatically. A dashboard shows every sale, plus links to share your work."],
-]
-
-function ArtistSteps() {
-  return (
-    <ol className="grid gap-px overflow-hidden rounded-3xl border bg-border md:grid-cols-3">
-      {artistSteps.map(([title, body], i) => (
-        <li key={title} className="bg-background p-6 md:p-8">
-          <span className="font-mono text-[11px] tracking-wider text-muted-foreground">0{i + 1}</span>
-          <h3 className="mt-6 text-[15px] font-medium">{title}</h3>
-          <p className="mt-1.5 text-sm leading-relaxed text-pretty text-muted-foreground">{body}</p>
-        </li>
-      ))}
-    </ol>
-  )
-}
-
-export { Features, ArtistSteps }
+export { Features }
