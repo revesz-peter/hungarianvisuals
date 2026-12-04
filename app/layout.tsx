@@ -3,10 +3,14 @@ import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google"
 
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
+import { Toaster } from "@/components/ui/sonner"
 import { site } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
-const fontSans = Geist({ subsets: ["latin", "latin-ext"], variable: "--font-sans" })
+const fontSans = Geist({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-sans",
+})
 
 const fontSerif = Instrument_Serif({
   weight: "400",
@@ -41,10 +45,19 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn("antialiased", fontSans.variable, fontSerif.variable, fontMono.variable)}
+      className={cn(
+        "antialiased",
+        fontSans.variable,
+        fontSerif.variable,
+        fontMono.variable
+      )}
     >
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          {children}
+          {/* One toaster for the whole app; trigger it through lib/notify.ts. */}
+          <Toaster position="bottom-right" />
+        </ThemeProvider>
       </body>
     </html>
   )

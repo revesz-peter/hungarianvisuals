@@ -128,3 +128,12 @@
     @apply font-sans;
     }
 }
+/* Artist tour on /join: the step bar fills up, then the tour moves on. */
+@keyframes hv-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}

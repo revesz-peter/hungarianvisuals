@@ -13,7 +13,7 @@ const initialState: WaitlistState = { status: "idle" }
 function WaitlistForm({
   role = "buyer",
   cta = "Join the waitlist",
-  success = "You're on the list. We'll email you when the first drop lands.",
+  success = "You're on the list. We'll email you when Issue 01 lands.",
   className,
 }: {
   role?: "buyer" | "artist"

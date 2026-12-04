@@ -44,7 +44,7 @@ Supply side:
    - AI-generated mockups (the print shown framed in a room).
    - Dashboard of sales and earnings; shareable links so artists can promote their own work.
 2. Storefront
-   - Curated collections and themed "drops".
+   - Curated collections and themed releases called issues (Issue 01, Issue 02…), like a magazine.
    - AI-powered discovery (see below).
 3. Fulfilment and payments
    - Orders go automatically to a print-on-demand partner (a European fine-art printer, or a Budapest print lab for local orders). No inventory.
@@ -61,8 +61,9 @@ Supply side:
 - AI is a supporting feature, not the core pitch. It becomes a real advantage once the catalogue reaches the hundreds of works.
 
 ## Build plan
-- MVP: Shopify plus custom automation and AI search.
-- Later: custom platform once volume justifies it.
+- Custom platform from day one, no Shopify (decided December 2026): one Next.js app on hungarianvisuals.com with its own storefront, cart and checkout.
+- Stack: Neon Postgres + Neon Auth, Stripe Checkout for payments, Stripe Connect for artist royalties, print-on-demand partner via API.
+- Order of work: invite-only early access (artist applications, admin, buyer preview) first, then commerce before Issue 01.
 
 ## Business model
 - Commission on each sale. Buyer pays retail; production, packaging and shipping go to the print partner; artist earns a royalty (planned ~25–30% of net price, well above typical print-on-demand marketplaces); platform keeps the rest.
@@ -95,7 +96,7 @@ Supply side:
 ## Next 3 months
 - Onboard 15–20 founding artists with 60+ works.
 - Shoot the first campaign with professional models.
-- Launch the first "drop" (target: around February 2027).
+- Launch Issue 01, the first release (target: around February 2027).
 - Run paid marketing tests (~€1,500) to measure conversion, average order value and CAC.
 - A/B test AI search and room matching against normal browsing.
 
@@ -110,6 +111,14 @@ Supply side:
 - An operations/growth person as the team grows.
 - Seed funding for artist onboarding, sample prints, campaign shoots and marketing tests.
 - Connections to galleries, design universities (MOME, MKE) and interior/hospitality businesses.
+
+## Site structure (branch `feat/early-access`)
+- One navbar for the whole site (`components/shop/site-header.tsx`): shop menus, search overlay, account menu (signed in or out), bag.
+- `/` marketing page (`app/(site)/page.tsx`) with the Issue 01 countdown and an Issue 01 preview; search lives in the navbar overlay. Store at `/collections/<handle>` (`all`, `new`, `issue-01`, by medium), prints at `/products/<id>`, as on drool-art.com.
+- Browsing, saving, the bag and checkout need no account; only `/account` does. Logging in returns to `?next=` or the shop.
+- No artist log-in yet: `/join` is the public artist application page ("Are you an artist? Apply here" in the hero).
+- Testing in Safari locally needs `pnpm dev:https`: Neon Auth cookies are `Secure`, and Safari drops them on plain `http://localhost` (Chrome keeps them).
+- Clickable wireframe: catalogue and artists are sample data (`lib/catalog.ts`); bag, orders and saved prints live in localStorage (`lib/store.ts`); search is keyword matching (`lib/search.ts`) standing in for RAG; there is no room matching in the UI. Sample art is flagged by one preview line (`lib/preview.ts`), shown as a strip under the navbar on shop pages (collections, prints, search); delete it when real works arrive.
 
 ## Landing page (current)
 - Minimalist monochrome one-pager; copy says "Hungarian" (not CEE). No artwork is shown yet, only grey UI sketches.
