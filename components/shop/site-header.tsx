@@ -15,10 +15,17 @@ import {
   UserPlus,
 } from "lucide-react"
 
+import { ButtonLink } from "@/components/button-link"
 import { BagButton } from "@/components/shop/bag-sheet"
 import { SearchDialog } from "@/components/shop/search-dialog"
 import { useSignOut } from "@/components/sign-out-button"
 import { Wordmark } from "@/components/wordmark"
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -40,6 +47,7 @@ import {
 import {
   Sheet,
   SheetContent,
+  SheetFooter,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
@@ -323,18 +331,34 @@ function AccountMenu({ user }: { user: HeaderUser }) {
   )
 }
 
-/** Phones and tablets: the same menus as a stacked list in a sheet. */
+/** Filter groups in the phone menu: folded, so the whole menu fits on one screen. */
+const mobileGroups: MenuGroup[] = [
+  {
+    label: "Medium",
+    links: categories
+      .filter((c) => !["all", "new", "issue-01"].includes(c.id))
+      .map((c) => ({ label: c.label, href: routes.collection(c.id) })),
+  },
+  ...menus.filter((m) => ["Style", "Colour", "Size", "Room"].includes(m.label)),
+]
+
+/**
+ * Phones and tablets: a few big links, folded filter groups, and account and artist links
+ * pinned to the bottom so they never scroll out of reach.
+ */
 function MobileMenu({ user }: { user: HeaderUser }) {
   const pathname = usePathname()
   const [open, setOpen] = React.useState(false)
-  const pill =
-    "flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm hover:bg-muted"
-  // Plain links that close the sheet (SheetClose would turn them into role="button").
-  const close = (href: string, children: React.ReactNode, className = pill) => (
-    <Link href={href} className={className} onClick={() => setOpen(false)}>
-      {children}
-    </Link>
-  )
+  const shut = () => setOpen(false)
+
+  const primary = [
+    { label: "Issue 01", href: routes.collection("issue-01") },
+    { label: "Shop all", href: routes.shop },
+    { label: "New in", href: routes.collection("new") },
+    { label: "Artists", href: routes.artists },
+  ]
+  const isCurrent = (href: string) =>
+    href === routes.artists ? pathname.startsWith(href) : pathname === href
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -350,71 +374,107 @@ function MobileMenu({ user }: { user: HeaderUser }) {
           </Button>
         }
       />
-      <SheetContent
-        side="left"
-        className="w-[85%] gap-0 overflow-y-auto sm:max-w-sm"
-      >
+      <SheetContent side="left" className="w-[85%] gap-0 sm:max-w-sm">
         <SheetHeader className="border-b">
           <SheetTitle>
             <Wordmark />
           </SheetTitle>
         </SheetHeader>
-        <nav className="flex flex-col gap-6 p-4">
-          <div className="flex flex-col gap-1">
-            {close(
-              routes.collection("issue-01"),
-              "Issue 01",
-              "font-heading text-3xl"
-            )}
-            {close(routes.shop, "Shop all", "font-heading text-3xl")}
-            {close(routes.search, "Search", "font-heading text-3xl")}
-          </div>
-          {menus.map((menu) => (
-            <div key={menu.label}>
-              <p className="font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
-                {menu.label}
-              </p>
-              <ul className="mt-2 flex flex-wrap gap-1.5">
-                {menu.links.map((link) => (
-                  <li key={link.href}>
-                    {close(
-                      link.href,
-                      <>
-                        {link.swatch ? (
-                          <span
-                            className="size-3 rounded-full"
-                            style={{ background: link.swatch }}
-                          />
-                        ) : null}
-                        {link.label}
-                      </>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-          <div>
-            <p className="font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
-              Account
-            </p>
-            <ul className="mt-2 flex flex-wrap gap-1.5">
-              {user ? (
-                [
-                  ...accountLinks,
-                  { label: "For artists", href: routes.join },
-                ].map((link) => (
-                  <li key={link.href}>{close(link.href, link.label)}</li>
-                ))
-              ) : (
-                <>
-                  <li>{close(loginWith(pathname), "Log in")}</li>
-                  <li>{close(routes.signup, "Create an account")}</li>
-                </>
-              )}
-            </ul>
-          </div>
+
+        <nav aria-label="Menu" className="flex-1 overflow-y-auto overscroll-contain">
+          <ul className="flex flex-col px-4 py-3">
+            {primary.map(({ label, href }) => (
+              <li key={href}>
+                <Link
+                  href={href}
+                  onClick={shut}
+                  aria-current={isCurrent(href) ? "page" : undefined}
+                  className="flex min-h-12 items-center gap-3 font-heading text-3xl decoration-1 underline-offset-[6px] aria-[current=page]:underline"
+                >
+                  {label === "Issue 01" ? (
+                    <>
+                      <span
+                        className="size-2 shrink-0 rounded-full"
+                        style={{ background: PLAYFUL_COLORS[0] }}
+                        aria-hidden="true"
+                      />
+                      {label}
+                      <span className="ml-auto font-sans text-xs text-muted-foreground">
+                        Opens Feb 2027
+                      </span>
+                    </>
+                  ) : (
+                    label
+                  )}
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          <Accordion className="border-t px-4">
+            {mobileGroups.map((group) => (
+              <AccordionItem key={group.label} value={group.label}>
+                <AccordionTrigger className="min-h-12 items-center py-0 text-base font-normal hover:no-underline">
+                  {group.label}
+                </AccordionTrigger>
+                <AccordionContent className="pb-4 [&_a]:no-underline">
+                  <ul className="flex flex-wrap gap-2">
+                    {group.links.map((link) => (
+                      <li key={link.href}>
+                        <Link
+                          href={link.href}
+                          onClick={shut}
+                          className="flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm hover:bg-muted"
+                        >
+                          {link.swatch ? (
+                            <span
+                              className="size-3 rounded-full"
+                              style={{ background: link.swatch }}
+                              aria-hidden="true"
+                            />
+                          ) : null}
+                          {link.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
         </nav>
+
+        <SheetFooter className="mt-0 gap-3 border-t">
+          <div className="grid grid-cols-2 gap-2">
+            {user ? (
+              <>
+                <ButtonLink href={routes.account} onClick={shut} variant="outline" className="h-11 rounded-full">
+                  Your account
+                </ButtonLink>
+                <ButtonLink href={routes.orders} onClick={shut} variant="outline" className="h-11 rounded-full">
+                  Orders
+                </ButtonLink>
+              </>
+            ) : (
+              <>
+                <ButtonLink href={loginWith(pathname)} onClick={shut} variant="outline" className="h-11 rounded-full">
+                  Log in
+                </ButtonLink>
+                <ButtonLink href={routes.signup} onClick={shut} className="h-11 rounded-full">
+                  Create account
+                </ButtonLink>
+              </>
+            )}
+          </div>
+          <Link
+            href={routes.join}
+            onClick={shut}
+            className="flex min-h-11 items-center justify-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+          >
+            Are you an artist?
+            <span className="text-foreground underline underline-offset-4">Apply here</span>
+          </Link>
+        </SheetFooter>
       </SheetContent>
     </Sheet>
   )

@@ -28,8 +28,9 @@ const facts = [
  */
 export default function JoinPage() {
   return (
-    <main className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-4 py-12 sm:px-6 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)] lg:gap-16 lg:py-10">
-      <div className="flex flex-col">
+    <main className="mx-auto grid w-full max-w-6xl flex-1 content-center gap-10 px-4 py-12 sm:px-6 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)] lg:gap-x-16 lg:gap-y-0 lg:py-10">
+      {/* Phones stack sign-up, tour, details; desktop puts the tour beside both. */}
+      <div className="flex flex-col lg:col-start-1 lg:row-start-1">
         <h1 className="font-heading text-4xl leading-none tracking-[-0.01em] text-balance md:text-5xl">
           <span className="block">Upload once.</span>
           <span className="block">We handle the rest.</span>
@@ -40,8 +41,12 @@ export default function JoinPage() {
           success="Thanks! We'll contact you with next steps."
           className="mt-6 justify-start"
         />
+      </div>
 
-        <ol className="mt-4 divide-y border-y">
+      <ArtistTour className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:min-h-[30rem] lg:self-center" />
+
+      <div className="flex flex-col lg:col-start-1 lg:row-start-2 lg:mt-4">
+        <ol className="divide-y border-y">
           {steps.map(([title, body], i) => (
             <li key={title} className="grid grid-cols-[2rem_1fr] py-2.5">
               <span className="pt-0.5 font-mono text-[11px] tracking-wider text-muted-foreground">
@@ -81,10 +86,7 @@ export default function JoinPage() {
           Limited editions are possible too. We arrange the details, such as
           edition size and pricing, with each artist individually.
         </p>
-
       </div>
-
-      <ArtistTour className="lg:min-h-[30rem]" />
     </main>
   )
 }
