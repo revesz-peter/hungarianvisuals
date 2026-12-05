@@ -237,6 +237,7 @@ function OrderDetail({ id }: { id: string }) {
           <OrderSummary
             lines={order.lines}
             subtotal={order.subtotal}
+            discount={order.discount}
             shipping={order.shipping}
             total={order.total}
           />

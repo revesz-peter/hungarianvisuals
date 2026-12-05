@@ -571,6 +571,24 @@ export function goesWellWith(print: Print, count = 2) {
     .map(({ p }) => p)
 }
 
+/**
+ * Suggestions in the bag: prints that go with what's in it (empty bag: Issue 01 picks),
+ * never one that's already in it.
+ */
+export function bagSuggestions(inBag: string[], count = 6) {
+  const taken = new Set(inBag)
+  const pool = inBag.length
+    ? inBag.flatMap((id) => {
+        const print = getPrint(id)
+        return print ? goesWellWith(print, count) : []
+      })
+    : prints.filter((p) => p.issue01)
+  const seen = new Set<string>()
+  return pool
+    .filter((p) => !taken.has(p.id) && !seen.has(p.id) && seen.add(p.id))
+    .slice(0, count)
+}
+
 const mediumLabel: Record<Medium, string> = {
   graphic: "Graphic print",
   photography: "Photographic print",

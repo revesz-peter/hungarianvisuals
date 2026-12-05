@@ -20,6 +20,8 @@ export const routes = {
   artists: "/artists",
   artist: (slug: string) => `/artists/${slug}`,
   search: "/search",
+  /** The full bag: change size, framing and quantity, save for later. The sheet is the quick view. */
+  bag: "/bag",
   checkout: "/checkout",
   checkoutComplete: "/checkout/complete",
   account: "/account",

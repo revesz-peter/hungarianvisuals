@@ -253,6 +253,7 @@ function CheckoutView({
           <OrderSummary
             lines={lines}
             subtotal={sums.subtotal}
+            discount={sums.discount}
             shipping={sums.shipping}
             total={sums.total}
           />
@@ -311,6 +312,7 @@ function OrderComplete({
         <OrderSummary
           lines={order.lines}
           subtotal={order.subtotal}
+          discount={order.discount}
           shipping={order.shipping}
           total={order.total}
         />

@@ -115,13 +115,14 @@ Supply side:
 ## Site structure (branch `feat/early-access`)
 - One navbar for the whole site (`components/shop/site-header.tsx`): shop menus, search overlay, account menu (signed in or out), bag.
 - `/` marketing page (`app/(site)/page.tsx`) with the Issue 01 countdown and an Issue 01 preview; search lives in the navbar overlay. Store at `/collections/<handle>` (`all`, `new`, `issue-01`, by medium), prints at `/products/<id>`, as on drool-art.com.
+- Bag: a quick sheet from the header (reward meter, "Goes with your bag" suggestions) and a full page at `/bag` to change size, framing and quantity or save for later. Rewards (free shipping from €100, placeholder 10% off from €150) live in `lib/offers.ts`.
 - Browsing, saving, the bag and checkout need no account; only `/account` does. Logging in returns to `?next=` or the shop.
 - No artist log-in yet: `/join` is the public artist application page ("Are you an artist? Apply here" in the hero).
 - Testing in Safari locally needs `pnpm dev:https`: Neon Auth cookies are `Secure`, and Safari drops them on plain `http://localhost` (Chrome keeps them).
 - Clickable wireframe: catalogue and artists are sample data (`lib/catalog.ts`); bag, orders and saved prints live in localStorage (`lib/store.ts`); search is keyword matching (`lib/search.ts`) standing in for RAG; there is no room matching in the UI. Sample art is flagged by one preview line (`lib/preview.ts`), shown as a strip under the navbar on shop pages (collections, prints, search); delete it when real works arrive.
 
 ## Landing page (current)
-- Minimalist monochrome one-pager; copy says "Hungarian" (not CEE). No artwork is shown yet, only grey UI sketches.
+- Minimalist monochrome one-pager; copy says "Hungarian" (not CEE). One UI accent, ruby red with white text (`--signal` in `app/globals.css`), kept for rewards and discounts. No artwork is shown yet, only grey UI sketches.
 - Wordmark: "Hungarian" in foreground (black/white), "Visuals" in grey. Headline: Instrument Serif (`font-heading`); body: Geist.
 - Hero headline animation (`components/animated-headline.tsx`): random letters flash colour on first load; letters hop when the user scrolls away and back to the top.
 - Waitlist: email form -> server action `app/actions/waitlist.ts` -> Neon Postgres table `waitlist` (role buyer|artist). Needs `DATABASE_URL`; schema in `db/migrations`, apply with `pnpm db:migrate`.

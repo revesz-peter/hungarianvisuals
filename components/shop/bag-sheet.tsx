@@ -1,9 +1,12 @@
 "use client"
 
 import Link from "next/link"
-import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react"
+import { usePathname } from "next/navigation"
+import { Maximize2, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react"
 
 import { FramedArtwork } from "@/components/shop/artwork"
+import { SuggestionGrid, SuggestionRail } from "@/components/shop/bag-suggestions"
+import { OfferMeter } from "@/components/shop/offer-meter"
 import { ButtonLink } from "@/components/button-link"
 import { Button } from "@/components/ui/button"
 import {
@@ -15,7 +18,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet"
 import {
-  FREE_SHIPPING_FROM,
+  bagSuggestions,
   formatPrice,
   framingLabel,
   getPrint,
@@ -36,6 +39,7 @@ import {
 /** Header bag icon with a count; opens the bag sheet. */
 function BagButton({ className }: { className?: string }) {
   const count = useStore((s) => s.bag.reduce((n, i) => n + i.qty, 0))
+  const onBagPage = usePathname() === routes.bag
   return (
     <Button
       variant="ghost"
@@ -44,7 +48,10 @@ function BagButton({ className }: { className?: string }) {
       aria-label={
         count ? `Bag, ${count} ${count === 1 ? "item" : "items"}` : "Bag, empty"
       }
-      onClick={() => setBagOpen(true)}
+      // On the full bag page the bag is already open: go to its top instead.
+      onClick={() =>
+        onBagPage ? window.scrollTo({ top: 0, behavior: "smooth" }) : setBagOpen(true)
+      }
     >
       <ShoppingBag className="size-5" />
       {count ? <CountDot value={count} /> : null}
@@ -149,13 +156,30 @@ function BagSheet() {
   const open = useBagOpen()
   const lines = useStore((s) => s.bag)
   const priced = priceLines(lines)
-  const { subtotal, shipping, count } = totals(priced)
-  const toFree = FREE_SHIPPING_FROM - subtotal
+  const { subtotal, discount, shipping, total, count } = totals(priced)
+  const shut = () => setBagOpen(false)
+  // Suggestions come framed like the last print added, so a wall stays consistent.
+  const framing = lines.at(-1)?.framing ?? "black"
+  const suggestions = bagSuggestions(
+    lines.map((l) => l.printId),
+    priced.length ? 6 : 4
+  )
 
   return (
     <Sheet open={open} onOpenChange={setBagOpen}>
-      <SheetContent side="right" className="w-full gap-0 sm:max-w-md">
-        <SheetHeader className="border-b">
+      <SheetContent side="right" className="gap-0 data-[side=right]:w-full sm:max-w-md">
+        <SheetHeader className="relative border-b sm:px-6">
+          <ButtonLink
+            href={routes.bag}
+            onClick={shut}
+            variant="ghost"
+            size="icon-sm"
+            className="absolute top-3 right-12"
+            aria-label="Open the full bag"
+            title="Open the full bag"
+          >
+            <Maximize2 />
+          </ButtonLink>
           <SheetTitle className="font-heading text-3xl font-normal">
             Your bag
           </SheetTitle>
@@ -166,24 +190,54 @@ function BagSheet() {
           </SheetDescription>
         </SheetHeader>
 
-        {priced.length ? (
-          <>
-            <ul className="flex-1 divide-y overflow-y-auto px-4">
-              {priced.map((line) => (
-                <BagLine key={line.key} line={line} />
-              ))}
-            </ul>
-            <SheetFooter className="gap-3 border-t">
-              <p className="text-center text-xs text-muted-foreground">
-                {toFree > 0
-                  ? `${formatPrice(toFree)} more for free shipping.`
-                  : "Free shipping on this order."}
-              </p>
+        <OfferMeter subtotal={subtotal} />
+
+        <div className="flex-1 overflow-y-auto overscroll-contain">
+          {priced.length ? (
+            <>
+              <ul className="divide-y px-4 sm:px-6">
+                {priced.map((line) => (
+                  <BagLine key={line.key} line={line} />
+                ))}
+              </ul>
+              <SuggestionRail
+                title="Goes with your bag"
+                prints={suggestions}
+                framing={framing}
+                subtotal={subtotal}
+              />
+            </>
+          ) : (
+            <>
+              <div className="px-4 pt-8 pb-6 text-center sm:px-6">
+                <p className="font-heading text-4xl">Empty walls.</p>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Find something nobody else has on theirs.
+                </p>
+              </div>
+              <SuggestionGrid
+                title="Start with Issue 01"
+                prints={suggestions}
+                framing={framing}
+              />
+            </>
+          )}
+        </div>
+
+        <SheetFooter className="mt-0 gap-3 border-t sm:px-6">
+          {priced.length ? (
+            <>
               <dl className="flex flex-col gap-1 text-sm">
                 <div className="flex justify-between">
                   <dt className="text-muted-foreground">Subtotal</dt>
                   <dd className="tabular-nums">{formatPrice(subtotal)}</dd>
                 </div>
+                {discount ? (
+                  <div className="flex justify-between text-signal-ink">
+                    <dt>Discount</dt>
+                    <dd className="tabular-nums">−{formatPrice(discount)}</dd>
+                  </div>
+                ) : null}
                 <div className="flex justify-between">
                   <dt className="text-muted-foreground">Shipping</dt>
                   <dd className="tabular-nums">
@@ -191,31 +245,34 @@ function BagSheet() {
                   </dd>
                 </div>
               </dl>
-              <ButtonLink
-                className="h-11 rounded-full"
-                href={routes.checkout}
-                onClick={() => setBagOpen(false)}
-              >
-                Checkout · {formatPrice(subtotal + shipping)}
-              </ButtonLink>
-            </SheetFooter>
-          </>
-        ) : (
-          <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
-            <p className="font-heading text-3xl">Empty walls.</p>
-            <p className="max-w-xs text-sm text-muted-foreground">
-              Find something nobody else has on theirs.
-            </p>
+              <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-2">
+                <ButtonLink
+                  variant="outline"
+                  className="h-12 rounded-full px-5 text-base"
+                  href={routes.bag}
+                  onClick={shut}
+                >
+                  Edit bag
+                </ButtonLink>
+                <ButtonLink
+                  className="h-12 rounded-full text-base"
+                  href={routes.checkout}
+                  onClick={shut}
+                >
+                  Checkout · {formatPrice(total)}
+                </ButtonLink>
+              </div>
+            </>
+          ) : (
             <ButtonLink
-              variant="outline"
-              className="rounded-full"
+              className="h-12 rounded-full text-base"
               href={routes.shop}
-              onClick={() => setBagOpen(false)}
+              onClick={shut}
             >
-              Browse prints
+              Browse all prints
             </ButtonLink>
-          </div>
-        )}
+          )}
+        </SheetFooter>
       </SheetContent>
     </Sheet>
   )

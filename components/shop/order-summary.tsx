@@ -4,15 +4,18 @@ import { BagLine } from "@/components/shop/bag-sheet"
 import { formatPrice } from "@/lib/catalog"
 import type { OrderLine } from "@/lib/store"
 
-/** Lines + subtotal, shipping, total. Used by checkout, the confirmation and order pages. */
+/** Lines + subtotal, reward, shipping, total. Used by checkout, the confirmation and order pages. */
 function OrderSummary({
   lines,
   subtotal,
+  discount = 0,
   shipping,
   total,
 }: {
   lines: OrderLine[]
   subtotal: number
+  /** Basket reward in euros; 0 hides the line. */
+  discount?: number
   shipping: number
   total: number
 }) {
@@ -28,6 +31,12 @@ function OrderSummary({
           <dt className="text-muted-foreground">Subtotal</dt>
           <dd className="tabular-nums">{formatPrice(subtotal)}</dd>
         </div>
+        {discount ? (
+          <div className="flex justify-between text-signal-ink">
+            <dt>Discount</dt>
+            <dd className="tabular-nums">−{formatPrice(discount)}</dd>
+          </div>
+        ) : null}
         <div className="flex justify-between">
           <dt className="text-muted-foreground">Shipping</dt>
           <dd className="tabular-nums">
