@@ -10,6 +10,7 @@
 import * as React from "react"
 
 import { getPrint, shippingFor, unitPrice, type FramingId, type SizeId } from "@/lib/catalog"
+import { discountFor } from "@/lib/offers"
 
 export type BagItem = { key: string; printId: string; size: SizeId; framing: FramingId; qty: number }
 
@@ -24,6 +25,8 @@ export type Order = {
   delivery: "standard" | "express"
   lines: OrderLine[]
   subtotal: number
+  /** Basket reward in euros (lib/offers.ts). Missing on orders placed before rewards existed. */
+  discount?: number
   shipping: number
   total: number
 }
@@ -132,6 +135,36 @@ export function addToBag(printId: string, size: SizeId, framing: FramingId, qty 
   })
 }
 
+/** Change a line's size or framing. If that combination is already in the bag, the two merge. */
+export function updateLine(key: string, size: SizeId, framing: FramingId) {
+  set((s) => {
+    const line = s.bag.find((i) => i.key === key)
+    if (!line) return s
+    const nextKey = `${line.printId}:${size}:${framing}`
+    if (nextKey === key) return s
+    const twin = s.bag.find((i) => i.key === nextKey)
+    const bag = twin
+      ? s.bag
+          .filter((i) => i.key !== key)
+          .map((i) => (i.key === nextKey ? { ...i, qty: Math.min(9, i.qty + line.qty) } : i))
+      : s.bag.map((i) => (i.key === key ? { ...i, key: nextKey, size, framing } : i))
+    return { ...s, bag }
+  })
+}
+
+/** Move a line out of the bag and into saved prints. */
+export function saveForLater(key: string) {
+  set((s) => {
+    const line = s.bag.find((i) => i.key === key)
+    if (!line) return s
+    return {
+      ...s,
+      bag: s.bag.filter((i) => i.key !== key),
+      saved: s.saved.includes(line.printId) ? s.saved : [line.printId, ...s.saved],
+    }
+  })
+}
+
 export function setQty(key: string, qty: number) {
   set((s) => ({
     ...s,
@@ -152,8 +185,15 @@ export function priceLines(bag: BagItem[]): OrderLine[] {
 
 export function totals(lines: OrderLine[], delivery: Order["delivery"] = "standard") {
   const subtotal = lines.reduce((n, l) => n + l.unitPrice * l.qty, 0)
+  const discount = discountFor(subtotal)
   const shipping = shippingFor(subtotal) + (delivery === "express" && subtotal > 0 ? 12 : 0)
-  return { subtotal, shipping, total: subtotal + shipping, count: lines.reduce((n, l) => n + l.qty, 0) }
+  return {
+    subtotal,
+    discount,
+    shipping,
+    total: subtotal - discount + shipping,
+    count: lines.reduce((n, l) => n + l.qty, 0),
+  }
 }
 
 // ── Saved ────────────────────────────────────────────────────────────────────
@@ -171,13 +211,14 @@ export function toggleSaved(printId: string) {
 export function placeOrder(details: Pick<Order, "email" | "name" | "address" | "delivery">) {
   load()
   const lines = priceLines(state.bag)
-  const { subtotal, shipping, total } = totals(lines, details.delivery)
+  const { subtotal, discount, shipping, total } = totals(lines, details.delivery)
   const order: Order = {
     ...details,
     id: `HV-${String(Date.now()).slice(-6)}`,
     createdAt: Date.now(),
     lines,
     subtotal,
+    discount,
     shipping,
     total,
   }
