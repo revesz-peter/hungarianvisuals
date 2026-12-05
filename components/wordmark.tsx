@@ -14,7 +14,7 @@ function Wordmark({
   return (
     <Link
       href={href}
-      className={cn("text-[15px] font-semibold tracking-tight", className)}
+      className={cn("font-sans text-[15px] font-semibold tracking-tight", className)}
     >
       <span className="text-foreground">Hungarian</span>{" "}
       <span className="text-muted-foreground">Visuals</span>
